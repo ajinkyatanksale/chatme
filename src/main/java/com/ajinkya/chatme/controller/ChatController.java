@@ -43,11 +43,11 @@ public class ChatController {
                                                         .avatarUrl(userEntity.getAvatarUrl())
                                                                 .lastSeen(userEntity.getLastSeen()).build();
                         MessageResponse messageResponse = MessageResponse.builder()
-                                .id(savedMessage.getId())
+                                .messageId(savedMessage.getId())
                                         .createdAt(savedMessage.getCreatedAt())
-                                                .status(savedMessage.getMessageStatus())
+                                                .status(savedMessage.getMessageStatus().name())
                                                         .content(savedMessage.getContent())
-                                                                .contentType(savedMessage.getContentType())
+                                                                .contentType(savedMessage.getContentType().name())
                                                                         .roomId(roomId)
                                                                                 .sender(userDto).build();
                         String sendStr = String.format("/topic/room/%s", roomId);

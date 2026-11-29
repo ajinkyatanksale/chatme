@@ -1,5 +1,6 @@
 package com.ajinkya.chatme.dto.room;
 
+import com.ajinkya.chatme.dto.message.Message;
 import lombok.*;
 
 import java.sql.Timestamp;
@@ -17,4 +18,6 @@ public class RoomInfo {
     private String createdBy;
     private Timestamp createdAt;
     private int unReadCount;
+    private Message latestMessageInRoom;
+    private String roomAvatarUrl;
 }

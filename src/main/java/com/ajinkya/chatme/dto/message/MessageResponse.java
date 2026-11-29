@@ -14,11 +14,11 @@ import java.util.UUID;
 @AllArgsConstructor
 @ToString
 public class MessageResponse {
-    private UUID id;
+    private UUID messageId;
     private UUID roomId;
     private String content;
-    private ContentType contentType;
+    private String contentType;
     private User sender;
     private Timestamp createdAt;
-    private MessageStatus status;
+    private String status;
 }

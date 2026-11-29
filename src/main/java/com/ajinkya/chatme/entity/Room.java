@@ -32,4 +32,6 @@ public class Room {
     private User createdBy;
     @Column(name = "created_at")
     private Timestamp createdAt;
+    @Column(name="avatar_url")
+    private String avatarUrl;
 }

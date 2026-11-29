@@ -5,6 +5,7 @@ import com.ajinkya.chatme.dto.message.MessageRequest;
 import com.ajinkya.chatme.common.enums.MessageStatus;
 import com.ajinkya.chatme.dto.message.Message;
 import com.ajinkya.chatme.entity.Room;
+import com.ajinkya.chatme.entity.RoomMember;
 import com.ajinkya.chatme.entity.RoomWithLastRead;
 import com.ajinkya.chatme.entity.User;
 import com.ajinkya.chatme.exception.ResourceNotFoundException;
@@ -14,9 +15,7 @@ import com.ajinkya.chatme.repository.RoomRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.task.TaskExecutor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Limit;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import java.sql.Timestamp;
@@ -68,21 +67,19 @@ public class MessageService {
         return CompletableFuture.completedFuture(savedMessage);
     }
 
-    public List<Message> getMessageHistory(UUID roomId, int pageNumber, int pageSize, User user) {
-        boolean isMember = validateRoomMembership(roomId, user);
+    public List<Message> getMessageHistory(UUID roomId, User user) {
         List<Message> messageList = new ArrayList<>();
-        if (isMember) {
+        Room room = roomRepository.findById(roomId).orElseThrow(() -> new ResourceNotFoundException("Room not found"));
+        RoomMember roomMember = roomMemberRepository.findByRoomAndUser(room, user).orElseThrow(() -> new ResourceNotFoundException("Room member not found"));
+        int countOfUnReadMessages = messageRepository.countByRoomAndCreatedAtAfterAndUserNot(room, roomMember.getLastReadAt(), user);
+        if (countOfUnReadMessages > 0) {
             CompletableFuture.runAsync(() -> {
                 roomMemberRepository.markAsRead(roomId, user.getId());
             }, taskExecutor);
 
-            Pageable pageable = PageRequest.of(pageNumber, pageSize);
-            Room room = roomRepository.findById(roomId).orElseThrow(() -> new ResourceNotFoundException("Room not found:"));
-
-            Page<com.ajinkya.chatme.entity.Message> messages = messageRepository.findByRoomOrderByCreatedAtDesc(room, pageable);
-
-            messages.stream().forEach(message -> {
-                Message message1 = Message.builder().content(message.getContent())
+            List<com.ajinkya.chatme.entity.Message> messages = messageRepository.findByRoomOrderByCreatedAtDesc(room, Limit.of(countOfUnReadMessages));
+            messages.forEach(message -> {
+                Message message1 = Message.builder().messageId(message.getId()).content(message.getContent())
                         .messageStatus(message.getMessageStatus().name())
                         .contentType(message.getContentType().name())
                         .editedAt(message.getEditedAt())
@@ -102,10 +99,5 @@ public class MessageService {
                 .status(user.getStatus().name())
                 .avatarUrl(user.getAvatarUrl())
                 .lastSeen(user.getLastSeen()).build();
-    }
-
-    private boolean validateRoomMembership(UUID roomId, User user) {
-        List<RoomWithLastRead> rooms = roomRepository.findRoomsForUser(user.getId());
-        return rooms.stream().anyMatch(room -> room.room().getId().equals(roomId));
     }
 }

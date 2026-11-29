@@ -104,14 +104,14 @@ public class RoomController {
     }
 
     @GetMapping("/{id}/message")
-    public ResponseEntity<MessageHistoryResponse> history(@PathVariable("id") UUID roomId, @RequestParam("pagenumber") int pageNumber, @RequestParam("pagesize") int pageSize, SecurityContext securityContext) {
+    public ResponseEntity<MessageHistoryResponse> history(@PathVariable("id") UUID roomId, SecurityContext securityContext) {
         Authentication authentication = securityContext.getAuthentication();
         if (authentication != null) {
             User user = (User) authentication.getPrincipal();
             if (user == null) {
                 throw new UnauthorizedException("User not authorized!");
             } else {
-                List<Message> messages = messageService.getMessageHistory(roomId, pageNumber, pageSize, user);
+                List<Message> messages = messageService.getMessageHistory(roomId, user);
                 if (messages != null) {
                     MessageHistoryResponse messageHistoryResponse = MessageHistoryResponse.builder().messages(messages).build();
                     return new ResponseEntity<>(messageHistoryResponse, HttpStatus.OK);
@@ -202,6 +202,22 @@ public class RoomController {
             }
         } else {
             throw new UnauthorizedException("User not authorized!");
+        }
+    }
+
+    @GetMapping("/{id}/getRoomMetaData")
+    public ResponseEntity<GetRoomMetaDataResponse> getRoomInfoByRoomId(@PathVariable("id") UUID roomId, SecurityContext securityContext) {
+        Authentication authentication = securityContext.getAuthentication();
+        if (authentication != null) {
+            User user = (User) authentication.getPrincipal();
+            if (user == null) {
+                throw new UnauthorizedException("User not authorized!");
+            } else {
+                GetRoomMetaDataResponse getRoomMetaDataResponse = roomService.getRoomInfoByRoomId(roomId);
+                return new ResponseEntity<>(getRoomMetaDataResponse, HttpStatus.OK);
+            }
+        } else {
+            throw new ResourceNotFoundException("User not enrolled in this room");
         }
     }
 }

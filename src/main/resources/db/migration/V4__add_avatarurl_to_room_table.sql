@@ -1,0 +1,1 @@
+ALTER TABLE room.room ADD COLUMN avatar_url VARCHAR(500);

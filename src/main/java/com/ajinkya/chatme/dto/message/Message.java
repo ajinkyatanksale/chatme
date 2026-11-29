@@ -15,6 +15,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @ToString
 public class Message {
+    private UUID messageId;
     private UUID roomId;
     private User sender;
     private String content;
