@@ -118,6 +118,7 @@ public class AuthService {
                             .mobileNumber("0000000000")
                             .name(name)
                             .avatarUrl(pictureUrl)
+                            .userHandle("HI! I am using bolNa.")
                             .build();
 
                     return userRepository.save(newUser);
